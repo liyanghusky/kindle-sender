@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>渡 — 送书到 Kindle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,300;0,400;0,500;1,400&family=Noto+Serif+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --washi:#f3efe6; --washi-deep:#ebe5d8; --sumi:#23211c; --sumi-soft:#6b665b;
+    --faint:#a39c8c; --clay:#9c6b4f; --indigo:#3b4a5a; --line:#cdc6b6;
+    --serif:"Noto Serif","Noto Serif SC","Songti SC",Georgia,serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--washi);color:var(--sumi);font-family:var(--serif);font-weight:400;
+    font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(rgba(120,110,90,.05) 1px,transparent 1px);
+    background-size:4px 4px;min-height:100vh;
+  }
+  ::selection{background:var(--clay);color:var(--washi)}
+  button{font-family:inherit;cursor:pointer;color:inherit}
+
+  header.top{padding:30px 0 0}
+  .topin{max-width:940px;margin:0 auto;padding:0 36px;display:flex;align-items:center;gap:16px}
+  .mark{display:flex;align-items:center;gap:14px}
+  .mark .e{width:30px;height:30px;border-radius:50%;border:1.6px solid var(--sumi);
+        border-right-color:transparent;transform:rotate(-30deg)}
+  .mark .nm{font-size:15px;letter-spacing:.5em;font-weight:400}
+  .mark .nm small{letter-spacing:.3em;color:var(--sumi-soft);font-size:11px;display:block;margin-top:3px}
+  .crumb{margin-left:auto;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--faint)}
+  .langbtn{margin-left:14px;background:none;border:1px solid var(--line);border-radius:20px;
+      font-family:var(--serif);font-weight:300;font-size:11px;letter-spacing:.2em;color:var(--sumi-soft);
+      padding:5px 13px;transition:border-color .3s,color .3s;cursor:pointer}
+  .langbtn:hover{border-color:var(--clay);color:var(--clay)}
+
+  .wrap{max-width:940px;margin:0 auto;padding:0 36px 110px}
+  .hero{padding:56px 0 24px;position:relative}
+  .hero .big-enso{position:absolute;right:1%;top:22px;width:150px;height:150px;border:2px solid var(--sumi);
+        border-radius:50%;border-right-color:transparent;border-top-color:rgba(35,33,28,.55);
+        transform:rotate(-20deg);opacity:.12;pointer-events:none}
+  .hero h1{font-weight:300;font-size:clamp(26px,4.4vw,44px);line-height:1.35;letter-spacing:.02em;margin:0;max-width:22ch}
+  .hero h1 .jp{font-weight:400}
+  .hero .sub{margin-top:20px;color:var(--sumi-soft);font-weight:300;max-width:52ch;line-height:1.95}
+
+  .panel{margin-top:14px;padding:38px 0 0;border-top:1px solid var(--line)}
+  .field{display:flex;flex-direction:column;gap:10px;margin-bottom:30px}
+  .field label{font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--faint);font-weight:300}
+  .meta-row{display:flex;gap:44px;flex-wrap:wrap}
+  .meta-row .field{flex:1;min-width:220px}
+
+  input[type=text],input[type=email],input[type=password],input[type=number]{
+    font-family:var(--serif);font-size:17px;font-weight:300;color:var(--sumi);
+    background:transparent;border:none;border-bottom:1px solid var(--line);
+    padding:6px 2px;outline:none;transition:border-color .4s;width:100%;
+  }
+  input:focus{border-bottom-color:var(--clay)}
+  ::placeholder{color:var(--faint);opacity:.8}
+
+  textarea{
+    font-family:var(--serif);font-size:15.5px;font-weight:300;color:var(--sumi);line-height:1.9;
+    background:rgba(255,255,255,.35);border:1px solid var(--line);border-radius:3px;
+    padding:18px 20px;outline:none;width:100%;min-height:260px;resize:vertical;
+    transition:border-color .4s,background .4s;
+  }
+  textarea:focus{border-color:var(--clay)}
+  textarea.dragover{border-color:var(--clay);background:rgba(156,107,79,.06)}
+  .hint{font-size:12.5px;color:var(--faint);font-weight:300;margin-top:8px}
+  .hint b{color:var(--sumi-soft);font-weight:400}
+  .count{float:right}
+
+  .actions{display:flex;align-items:center;gap:34px;flex-wrap:wrap;margin-top:6px}
+  .go{position:relative;background:none;border:none;font-family:var(--serif);font-weight:300;
+      font-size:17px;letter-spacing:.22em;color:var(--sumi);padding:10px 2px 12px;display:inline-flex;align-items:center;gap:14px}
+  .go .ens{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--sumi);
+      border-right-color:transparent;transform:rotate(-25deg);transition:transform .8s}
+  .go::after{content:"";position:absolute;left:0;bottom:4px;height:1px;width:0;background:var(--clay);transition:width .5s}
+  .go:hover::after{width:100%}
+  .go:hover .ens{transform:rotate(320deg)}
+  .go[disabled]{color:var(--faint);cursor:default}
+  .go[disabled] .ens{border-color:var(--faint);animation:spin 1.6s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .linklike{background:none;border:none;font-family:var(--serif);color:var(--clay);font-weight:300;
+      letter-spacing:.12em;font-size:13px;border-bottom:1px solid transparent;padding:0 0 2px}
+  .linklike:hover{border-bottom-color:var(--clay)}
+
+  /* settings */
+  details.settings{margin-top:56px;border-top:1px solid var(--line);padding-top:30px}
+  details.settings summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;
+      font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--faint)}
+  details.settings summary::-webkit-details-marker{display:none}
+  details.settings summary .tri{transition:transform .3s;font-size:9px;color:var(--clay)}
+  details.settings[open] summary .tri{transform:rotate(90deg)}
+  .set-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px 44px;margin-top:28px}
+  .set-note{grid-column:1/-1;font-size:13px;color:var(--sumi-soft);font-weight:300;line-height:1.95;
+      border-left:2px solid var(--line);padding-left:18px;margin-top:4px}
+  .set-note em{color:var(--clay);font-style:normal}
+  .savebtn{grid-column:1/-1;justify-self:start}
+
+  /* status line */
+  .status{margin-top:44px;border-top:1px solid var(--line);padding-top:26px;display:none;
+      font-weight:300;font-size:14.5px;line-height:2.05;color:var(--sumi-soft);white-space:pre-wrap}
+  .status.show{display:block}
+  .status .ok{color:var(--sumi)}
+  .status .path{color:var(--clay)}
+  .status .err{color:#8a3b2f}
+  .status div{opacity:0;animation:fade .9s forwards}
+  @keyframes fade{to{opacity:1}}
+
+  footer{max-width:940px;margin:0 auto;padding:0 36px 56px;color:var(--faint);font-weight:300;
+      font-size:11px;letter-spacing:.24em}
+  @media(max-width:620px){.hero .big-enso{display:none}.set-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+  <header class="top">
+    <div class="topin">
+      <div class="mark">
+        <span class="e"></span>
+        <span class="nm">渡<small data-i18n="brandsub">文字 · 渡向 Kindle</small></span>
+      </div>
+      <span class="crumb">Send to Kindle</span>
+      <button class="langbtn" id="langBtn" type="button">EN</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section class="hero">
+      <div class="big-enso"></div>
+      <h1 data-i18n="h1"><span class="jp">静かに、</span>把一段文字渡到你的 Kindle。</h1>
+      <p class="sub" data-i18n="sub">粘贴文本,或把 .txt 文件拖进来。它会被装订成一册 EPUB——章节自动识别——然后从你的邮箱出发,渡向 Kindle 的彼岸。</p>
+    </section>
+
+    <section class="panel">
+      <div class="meta-row">
+        <div class="field">
+          <label data-i18n="lblTitle">书名</label>
+          <input id="title" type="text" data-i18n-ph="phTitle" placeholder="留空则取第一行">
+        </div>
+        <div class="field">
+          <label data-i18n="lblAuthor">作者</label>
+          <input id="author" type="text" data-i18n-ph="phAuthor" placeholder="可留空">
+        </div>
+      </div>
+
+      <div class="field">
+        <label data-i18n="lblText">正文</label>
+        <textarea id="text" data-i18n-ph="phText" placeholder="把文字放在这里,或拖入 .txt / .md 文件…"></textarea>
+        <div class="hint"><span data-i18n="hintCh">「第一章 / Chapter 1」这样的行会被识别为章节</span><span class="count" id="count"></span></div>
+      </div>
+
+      <div class="actions">
+        <button class="go" id="send"><span class="ens"></span><span id="sendLabel" data-i18n="send">渡 · 送到 Kindle</span></button>
+        <button class="go" id="export" style="font-size:15px"><span class="ens" style="width:14px;height:14px"></span><span id="exportLabel" data-i18n="export">只导出 EPUB</span></button>
+        <button class="linklike" id="openFolder" type="button" data-i18n="open">打开导出目录</button>
+      </div>
+
+      <details class="settings" id="settings">
+        <summary><span class="tri">▶</span><span data-i18n="lblSet">投递设置 · 第一次使用请先填写</span></summary>
+        <div class="set-grid">
+          <div class="field" style="margin:0">
+            <label data-i18n="lblKindle">Kindle 接收邮箱</label>
+            <input id="kindle_email" type="email" placeholder="xxx@kindle.com">
+          </div>
+          <div class="field" style="margin:0">
+            <label data-i18n="lblGmail">发信邮箱 (Gmail)</label>
+            <input id="smtp_user" type="email" placeholder="you@gmail.com">
+          </div>
+          <div class="field" style="margin:0">
+            <label data-i18n="lblPass">Gmail 应用专用密码</label>
+            <input id="smtp_pass" type="password" placeholder="xxxx xxxx xxxx xxxx">
+          </div>
+          <div class="field" style="margin:0">
+            <label data-i18n="lblHost">SMTP(默认 Gmail 可不改)</label>
+            <input id="smtp_host" type="text" placeholder="smtp.gmail.com">
+          </div>
+          <p class="set-note" data-i18n="note">两件小事,各做一次即可:① 在亚马逊「管理我的内容和设备 → 首选项 → 个人文档设置」里,把你的发信邮箱加入<em>已认可的发件人</em>,并在那里查到你的 @kindle.com 地址;② 在 Google 账户「安全性 → 两步验证 → 应用专用密码」生成一个 16 位密码填在这里。密码只保存在你本机。</p>
+          <button class="linklike savebtn" id="save" type="button" data-i18n="save">保存设置</button>
+        </div>
+      </details>
+    </section>
+
+    <section class="status" id="status"></section>
+  </div>
+
+  <footer data-i18n="footer">纯本地运行 · 你的文字与密码不经过任何第三方服务器</footer>
+
+<script>
+  var STR = {
+    zh:{ brandsub:"文字 · 渡向 Kindle", h1:"静かに、把一段文字渡到你的 Kindle。",
+      sub:"粘贴文本,或把 .txt 文件拖进来。它会被装订成一册 EPUB——章节自动识别——然后从你的邮箱出发,渡向 Kindle 的彼岸。",
+      lblTitle:"书名", phTitle:"留空则取第一行", lblAuthor:"作者", phAuthor:"可留空",
+      lblText:"正文", phText:"把文字放在这里,或拖入 .txt / .md 文件…",
+      hintCh:"「第一章 / Chapter 1」这样的行会被识别为章节",
+      send:"渡 · 送到 Kindle", sending:"渡船已出发…", export:"只导出 EPUB", exporting:"装订中…",
+      open:"打开导出目录", lblSet:"投递设置 · 第一次使用请先填写",
+      lblKindle:"Kindle 接收邮箱", lblGmail:"发信邮箱 (Gmail)", lblPass:"Gmail 应用专用密码", lblHost:"SMTP(默认 Gmail 可不改)",
+      note:"两件小事,各做一次即可:① 在亚马逊「管理我的内容和设备 → 首选项 → 个人文档设置」里,把你的发信邮箱加入已认可的发件人,并在那里查到你的 @kindle.com 地址;② 在 Google 账户「安全性 → 两步验证 → 应用专用密码」生成一个 16 位密码填在这里。密码只保存在你本机。",
+      save:"保存设置", saved:"已保存。", empty:"正文还是空的。",
+      sentOk:"已送出。稍等片刻,它会出现在你的 Kindle 图书馆(需要 Wi-Fi)。",
+      sentTo:"收件:", exportOk:"已装订成册:", chapters:"章", lang:"语言",
+      errSettings:"投递设置还没填全——展开下方「投递设置」填写 Kindle 邮箱、Gmail 和应用专用密码。",
+      errSmtp:"发信失败:", errConn:"无法连接本地服务。", chars:"字", other:"EN",
+      footer:"纯本地运行 · 你的文字与密码只留在这台机器上" },
+    en:{ brandsub:"Ferry text · to Kindle", h1:"Quietly ferry a piece of text to your Kindle.",
+      sub:"Paste text, or drop a .txt file here. It gets bound into an EPUB — chapters auto-detected — then sets sail from your mailbox toward the far shore of your Kindle.",
+      lblTitle:"Title", phTitle:"Blank = first line", lblAuthor:"Author", phAuthor:"Optional",
+      lblText:"Text", phText:"Put your text here, or drop a .txt / .md file…",
+      hintCh:"Lines like \"Chapter 1 / 第一章\" become chapters",
+      send:"Ferry · Send to Kindle", sending:"The ferry has left…", export:"Export EPUB only", exporting:"Binding…",
+      open:"Open export folder", lblSet:"Delivery settings · fill in before first use",
+      lblKindle:"Kindle address", lblGmail:"Sender (Gmail)", lblPass:"Gmail app password", lblHost:"SMTP (Gmail default is fine)",
+      note:"Two small things, once each: ① In Amazon \"Manage Your Content & Devices → Preferences → Personal Document Settings\", add your sender email to the approved list, and find your @kindle.com address there; ② In your Google Account \"Security → 2-Step Verification → App passwords\", create a 16-char password and paste it here. It is stored only on this machine.",
+      save:"Save settings", saved:"Saved.", empty:"The text is still empty.",
+      sentOk:"Sent. Give it a moment — it will appear in your Kindle library (Wi-Fi required).",
+      sentTo:"To:", exportOk:"Bound into:", chapters:"chapters", lang:"language",
+      errSettings:"Delivery settings incomplete — open \"Delivery settings\" below and fill in the Kindle address, Gmail and app password.",
+      errSmtp:"Sending failed: ", errConn:"Cannot reach the local service.", chars:"chars", other:"中",
+      footer:"Runs locally · your text and password never leave this machine" }
+  };
+  var lang = localStorage.getItem('ks_lang') || 'zh';
+  function t(k){ return (STR[lang] && STR[lang][k]) || k; }
+  function applyLang(){
+    document.documentElement.lang = (lang==='zh'?'zh':'en');
+    document.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent = t(el.getAttribute('data-i18n')); });
+    document.querySelectorAll('[data-i18n-ph]').forEach(function(el){ el.placeholder = t(el.getAttribute('data-i18n-ph')); });
+    document.getElementById('langBtn').textContent = t('other');
+    document.title = (lang==='zh'?'渡 — 送书到 Kindle':'Ferry — Send to Kindle');
+    updateCount();
+  }
+  document.getElementById('langBtn').addEventListener('click', function(){
+    lang = (lang==='zh'?'en':'zh'); localStorage.setItem('ks_lang', lang); applyLang();
+  });
+
+  var txt = document.getElementById('text');
+  var statusEl = document.getElementById('status');
+  function line(text, cls){
+    var d = document.createElement('div');
+    if(cls) d.className = cls;
+    d.textContent = text;
+    statusEl.appendChild(d);
+    statusEl.classList.add('show');
+  }
+  function clearStatus(){ statusEl.innerHTML=''; }
+
+  function updateCount(){
+    var n = txt.value.length;
+    document.getElementById('count').textContent = n ? (n.toLocaleString() + ' ' + t('chars')) : '';
+  }
+  txt.addEventListener('input', updateCount);
+
+  // drag & drop a text file
+  ;['dragenter','dragover'].forEach(function(ev){
+    txt.addEventListener(ev, function(e){ e.preventDefault(); txt.classList.add('dragover'); });
+  });
+  ;['dragleave','drop'].forEach(function(ev){
+    txt.addEventListener(ev, function(e){ e.preventDefault(); txt.classList.remove('dragover'); });
+  });
+  txt.addEventListener('drop', function(e){
+    var f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if(!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      txt.value = r.result;
+      var ti = document.getElementById('title');
+      if(!ti.value) ti.value = f.name.replace(/\.(txt|md|text)$/i,'');
+      updateCount();
+    };
+    r.readAsText(f, 'utf-8');
+  });
+
+  // settings load/save
+  var FIELDS = ['kindle_email','smtp_user','smtp_pass','smtp_host'];
+  fetch('/api/settings').then(function(r){return r.json();}).then(function(s){
+    FIELDS.forEach(function(k){ var el=document.getElementById(k); if(el && s[k]) el.value=s[k]; });
+    if(!s.kindle_email || !s.smtp_user) document.getElementById('settings').open = true;
+  }).catch(function(){});
+  document.getElementById('save').addEventListener('click', function(){
+    var body = {};
+    FIELDS.forEach(function(k){ body[k]=document.getElementById(k).value.trim(); });
+    fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){return r.json();})
+      .then(function(){ clearStatus(); line(t('saved'),'ok'); })
+      .catch(function(){ clearStatus(); line(t('errConn'),'err'); });
+  });
+
+  function setBusy(btn, labelEl, busyKey, on){
+    btn.disabled = on;
+    labelEl.textContent = on ? t(busyKey) : t(btn.id==='send'?'send':'export');
+  }
+
+  function doAction(action){
+    var body = {
+      action: action,
+      title: document.getElementById('title').value.trim(),
+      author: document.getElementById('author').value.trim(),
+      text: txt.value
+    };
+    if(!body.text.trim()){ clearStatus(); line(t('empty'),'err'); return; }
+    var send=document.getElementById('send'), sendL=document.getElementById('sendLabel');
+    var exp=document.getElementById('export'), expL=document.getElementById('exportLabel');
+    clearStatus();
+    if(action==='send') setBusy(send,sendL,'sending',true); else setBusy(exp,expL,'exporting',true);
+    fetch('/api/book',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+      .then(function(res){
+        var j = res.j;
+        if(res.ok && j.ok){
+          var m = j.meta;
+          var info = '「' + m.title + '」 · ' + m.chapters + ' ' + t('chapters') + ' · ' + (m.lang==='zh'?'中文':'EN') + ' · ' + Math.round(m.bytes/1024) + ' KB';
+          if(j.mode==='send'){ line(t('sentOk'),'ok'); line(t('sentTo')+' '+j.to,'path'); line(info); }
+          else { line(t('exportOk'),'ok'); line(j.path,'path'); line(info); }
+        } else if(j.error==='settings'){
+          line(t('errSettings'),'err');
+          document.getElementById('settings').open = true;
+        } else if(j.error==='smtp'){
+          line(t('errSmtp')+(j.detail||''),'err');
+        } else if(j.error==='empty'){
+          line(t('empty'),'err');
+        } else { line((j.error||'?'),'err'); }
+      })
+      .catch(function(){ line(t('errConn'),'err'); })
+      .finally(function(){ setBusy(send,sendL,'sending',false); setBusy(exp,expL,'exporting',false); });
+  }
+  document.getElementById('send').addEventListener('click', function(){ doAction('send'); });
+  document.getElementById('export').addEventListener('click', function(){ doAction('export'); });
+  document.getElementById('openFolder').addEventListener('click', function(){ fetch('/api/open').catch(function(){}); });
+
+  applyLang();
+</script>
+</body>
+</html>
